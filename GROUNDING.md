@@ -23,7 +23,9 @@ Deliver a fictional universe with a complete gate map, a very slow view of its b
 3. I. Dynnikov, A. Mal'tsev and S. Novikov, [Geometry of quasiperiodic functions on the plane](https://doi.org/10.4213/rm10085e), Russian Math. Surveys 77 (2022), 1061–1085, [Fig. 13](https://www.mathnet.ru/php/archive.phtml?jrnid=rm&option_lang=eng&paperid=10085&wshow=paper). The equal-coefficient cosine level is established context. The review's planar magnetic trajectories and physical interpretations are not assumptions here.
 4. D. M. Bradley and R. C. Gupta, [On the distribution of the sum of n non-identically distributed uniform random variables](https://arxiv.org/abs/math/0411298), Ann. Inst. Statist. Math. 54 (2002), 689–700, [continuous density, p. 5 of preprint](https://arxiv.org/pdf/math/0411298#page=5). Compare only under the specified independent box measure. Derive the three-coordinate case directly by inclusion and exclusion.
 
-These are targeted mathematical references. The first two are lecture notes. The last two have journal records, checked on MathNet and arXiv respectively. Targeted searches and inspected views did not disclose a material correction. No comprehensive correction or retraction registry check was performed.
+5. Martin Guest, [Morse Theory in the 1990’s](https://www.math.utoronto.ca/mgualt/Morse%20Theory/Morse%20theory%201990s.pdf), §2.3, Theorem 2.3.1. For a Morse function on a compact manifold the index counts bound the field Betti numbers from below. A lower bound on points alone does not separate their values.
+
+These are targeted mathematical references. The first two are lecture notes. Sources 3 and 4 have journal records, checked on MathNet and arXiv respectively. Source 5 is used as an expository text. Targeted searches and inspected views did not disclose a material correction. No comprehensive correction or retraction registry check was performed.
 
 ### Checks fixed before the simulator run
 
