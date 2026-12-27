@@ -46,9 +46,11 @@ On the production laptop the median time was **105.52 ms for 1,200,001 readings*
 
 Under the selected box measure, the complete clock distribution recovers all three positive integer widths, including multiplicities. It cannot decide how to join the seams. Reflecting a seam preserves the distribution and both endpoints. At $7/2$ one history then gives a Klein bottle and the other a torus. They even have the same binary Betti numbers. Transporting a local orientation around a loop distinguishes them.
 
-Read the [topology challenge](review/topology.md) and [readout and transport challenge](review/observables.md). The [initial target](BASIS.md) and [grounding record](GROUNDING.md) preserve the questions asked before execution. The thirteen physical correspondence gates in the Z29 source are a separate issue. They all remain open here. No empirical correspondence, claim of priority or independent human certification is offered.
+Read the [topology challenge](review/topology.md) and [readout and transport challenge](review/observables.md). The [initial target](BASIS.md) and [grounding record](GROUNDING.md) preserve the questions asked before execution. The [release review](review/release.md) covers the five questions, the defects found and the limits of the checks. The thirteen physical correspondence gates in the Z29 source are a separate issue. They all remain open here. No empirical correspondence, claim of priority or independent human certification is offered.
 
 ## Reproduce and challenge the work
+
+To check the downloaded media, cover and simulator against [the manifest](release/SHA256SUMS), run `python check_release.py --hashes` from a clone. This check uses only the standard library.
 
 The production environment used CPython 3.14.7 on Windows x64. In a fresh virtual environment install the [pinned dependencies](requirements.txt). Use a computer with OpenGL 3.3 for the shader check and four-sample framebuffers for rendering. The mathematical tests and file checks can run without graphics.
 
