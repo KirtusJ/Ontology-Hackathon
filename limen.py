@@ -17,6 +17,7 @@ import argparse
 import json
 import math
 import platform
+import re
 import statistics
 import sys
 import time
@@ -56,7 +57,35 @@ CONVENTIONS = {
 def _clock(t: Clock) -> Q:
     if isinstance(t, bool) or not isinstance(t, (int, Q, str)):
         raise TypeError("Use an integer, Fraction, decimal string or rational string.")
+    # Fraction can retain machine-sized numpy scalars even though its type
+    # is rational. Promote both components before any arithmetic or hashing.
+    if isinstance(t, Q):
+        if type(t.numerator) is int and type(t.denominator) is int:
+            return t
+        return Q(int(t.numerator), int(t.denominator))
+    if isinstance(t, str):
+        # Bound expansion before Fraction sees scientific notation. No changes
+        # to the interpreter's process-wide decimal conversion settings.
+        if len(t) > 4096:
+            raise ValueError("Clock text exceeds 4096 characters.")
+        exp = re.search(r"[eE]([+-]?[\d_]+)\s*$", t)
+        if exp and abs(int(exp[1])) > 4096:
+            raise ValueError("Absolute clock exponent exceeds 4096.")
     return Q(t)
+
+
+def _rational_text(value: Q) -> str:
+    """Allow exact outputs whose cube outgrows the interpreter's str limit."""
+    try:
+        return str(value)
+    except ValueError:
+        from decimal import Decimal
+        def digits(n):
+            if n.bit_length() > 100_000:
+                raise ValueError("Rational exceeds the fallback output budget.")
+            return format(Decimal(n), "f")
+        a = digits(value.numerator)
+        return a if value.denominator == 1 else a + '/' + digits(value.denominator)
 
 
 def _weights(w: Weights) -> Weights:
@@ -155,12 +184,12 @@ class State:
 
     def as_dict(self):
         return {
-            "time": str(self.t), "kind": self.kind, "weights": self.weights,
-            "vertices": [[str(a) for a in v] for v in self.vertices],
+            "time": _rational_text(self.t), "kind": self.kind, "weights": self.weights,
+            "vertices": [[_rational_text(a) for a in v] for v in self.vertices],
             "vertex_masks": self.vertex_masks, "edge_masks": self.edge_masks,
             "critical": [{"vertex": j, "index": i} for j, i in self.critical],
             "cells_VEF": self.cells, "chi": self.chi, "components": self.components,
-            "genus": self.genus, "cdf": str(self.probability),
+            "genus": self.genus, "cdf": _rational_text(self.probability),
             "normalization_components_and_genus": self.normalization,
         }
 

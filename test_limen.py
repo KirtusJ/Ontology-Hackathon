@@ -69,6 +69,15 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(len(set(sheet_lifts(s.vertices[j], s.weights))), 1)
         self.assertEqual(s.cells, (5, 12, 8))
 
+    def test_long_exact_output(self):
+        record = lm.state_at("1e-1433").as_dict()
+        self.assertEqual(record["cdf"], "1/36" + "0" * 4300)
+        self.assertEqual(record["genus"], 0)
+        with self.assertRaises(ValueError):
+            lm.state_at("1e-4097")
+        with self.assertRaises(ValueError):
+            lm.state_at("3" * 4097)
+
     def test_no_floating_gate_snap(self):
         eps = Q(1, 10**100)
         self.assertEqual(float(3 + eps), 3.0)  # adverse binary64 control
@@ -160,6 +169,17 @@ class HistoryTests(unittest.TestCase):
 
 @unittest.skipIf(np is None, "install NumPy to check fixed-point dense replay")
 class DenseTests(unittest.TestCase):
+    def test_fraction_backed_by_machine_integers(self):
+        a,b=11_999_999,1_000_000
+        native=Q(a,b)
+        answer=1-Q(1,360*b**3)
+        for x,y in [(np.int64(a),b),(a,np.int64(b)),(np.int64(a),np.int64(b))]:
+            foreign=Q(x,y)
+            self.assertEqual(lm.cdf(foreign),answer)
+            self.assertEqual(lm.state_at(foreign),lm.state_at(native))
+            self.assertEqual(lm.sweep()[-3].at(foreign),lm.state_at(native))
+            self.assertIs(type(lm.cdf(foreign).numerator),int)
+
     def test_all_rows_on_short_grids(self):
         for d, block_size in ((1, 1), (2, 1), (7, 3), (101, 29)):
             k = 0
