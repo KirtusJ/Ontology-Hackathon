@@ -4,6 +4,7 @@ import argparse
 from functools import lru_cache
 from itertools import product
 import math
+import os
 from pathlib import Path
 from reportlab import rl_config
 from reportlab.pdfgen.canvas import Canvas
@@ -201,9 +202,9 @@ def cover():
         plate(n,x,277,198,151)
         label(x+99,448,txt if i else 'AFTER BIRTH',MUTED,'c',10.3)
     para(M,498,'LIMEN is a complete mathematical history. A single clock assigns a time to every point of a three-dimensional space of events. The points with the same reading form one world. That world is usually two-dimensional. Twice, it consists of exactly one point.',end=577)
-    para(M,605,'The surprise is what the clock forgets. Two histories can agree on every time distribution in this study and still disagree about whether a surface can be turned inside out by travelling around a loop.',end=665)
+    para(M,605,'The surprise is what the clock forgets. Two histories can give exactly the same cumulative clock distribution and still disagree about whether carrying a local orientation around a loop can reverse it.',end=665)
     outline(M,711,286,37,[(3,'Define the world'),(7,'Read the complete ledger'),(10,'Reach the last point')])
-    outline(377,711,289,37,[(12,'Interrogate the clock'),(16,'Run the simulation'),(18,'Inspect the claim review')])
+    outline(377,711,289,37,[(12,'Interrogate the clock'),(16,'Run the simulation'),(19,'Inspect the claim review')])
     cap(M,822,'This is a constructed example. No correspondence with observed physics is asserted.')
 
 
@@ -234,11 +235,11 @@ def givens():
     label(M,549,'WORLD')
     eq(551,'X(t) = { θ ∈ H  |  T(θ) = t }',20,214,'l')
     rule(581)
-    para(M,617,'Angles are in radians. The clock is dimensionless and ordered from low to high. Smooth parts of each world inherit lengths from the flat angular metric dθ₁² + dθ₂² + dθ₃². The three circles above illustrate independent coordinates.',end=687)
-    para(M,711,'This construction supplies the full history at once. Given t, the equality selects every event then present. The inequality T ≤ t would give the accumulated past, a different object. The clock law is a choice. A point alone contains no instruction to produce the later worlds.',end=806)
+    para(M,617,'Angles are in radians. The clock is dimensionless and ordered from low to high. Smooth parts of each world inherit lengths from the flat angular metric dθ₁² + dθ₂² + dθ₃². The circles illustrate independent coordinates.',end=687)
+    para(M,711,'The construction supplies the full history at once. Given t, the equality selects every event then present. The inequality T ≤ t would give the accumulated past, a different object. The clock law is a choice. A point alone contains no instruction to produce the later worlds.',end=806)
 
     page(4,'Where change is possible','02    /    Exhaustion')
-    para(M,160,'A smooth level cannot change topology while the clock has nonzero gradient everywhere on it. We can solve for every exception.',end=206)
+    para(M,160,'A topology change requires a critical point, where the gradient of the clock vanishes. All such points can be found exactly.',end=206)
     eq(249,'∂T / ∂θᵢ = (wᵢ / 2) sin θᵢ          Hess T = diag((wᵢ / 2) cos θᵢ)',19.5)
     para(M,295,'At a critical point each angle must be 0 or π. The diagonal entries of the Hessian are then ±wᵢ/2, all nonzero. The index counts the π coordinates. Each contributes its weight to the time. These eight subset sums are distinct.',end=372)
     y=445
@@ -250,8 +251,8 @@ def givens():
         label(x,y+27,code,MUTED,'c',10.5,0)
     cap(M,508,'A 1 marks π in the corresponding angle. The weights read left to right as 3, 4 and 5.')
     heading(M,563,'Between the eight values')
-    para(M,594,'On any closed time band avoiding them, ∇T / ‖∇T‖² advances the reading at unit rate. Its flow exists across the band by compactness and the positive minimum of ‖∇T‖ there. Reversing that flow gives the inverse between levels. Apply this to any two times in the same open interval [1].',end=677)
-    heading(M,716,'Eight is a sharp count of points')
+    para(M,594,'On a closed band inside (0, 12) avoiding critical times, ∇T / ‖∇T‖² advances the reading at unit rate. Its flow exists across the band by compactness and the positive minimum of ‖∇T‖ there. Reversing that flow gives the inverse between levels. Apply this to any two times in the same open interval [1].',end=677)
+    heading(M,716,'Eight is sharp among Morse clocks')
     para(M,746,'One vertex and one edge per circle give product cell counts 1, 3, 3, 1. Boundaries cancel in opposite pairs, so these are the Betti numbers over a field. The weak Morse inequalities [2] bound the index counts below by those numbers on this compact torus. Our clock meets them. Other clocks may group points at equal times.',D,14.9,19.2,end=826)
 
 def box_diagram():
@@ -303,7 +304,7 @@ def sheets():
     for v in product((0,1),repeat=3):
         x,y=project(v)
         disk(x,y,4.6,WHITE)
-        label(x+(8 if v[0] else -6),y-10,''.join('−' if a else '+' for a in v),MUTED,'c',10,0)
+        label(x+(23 if v[0] else -23),y+3,''.join('−' if a else '+' for a in v),MUTED,'c',10,0)
     label(163,486,'THE EIGHT SIGN SHEETS',MUTED,'c',10)
     heading(331,264,'A path between any two sheets')
     para(331,295,'A side on yᵢ = 0 exists with positive length for 0 < t < 12 − wᵢ. On yᵢ = wᵢ it exists for wᵢ < t < 12. These tests follow by splitting the remaining sum between two open intervals.',335,15.1,20.2,end=394)
@@ -312,7 +313,7 @@ def sheets():
     heading(M,562,'Count the cells')
     para(M,593,'Write m for the number of polygon sides and k for the number of box corners hit. In an interior time slice, each polygon interior lifts eight times, each side four times and an ordinary vertex twice. Each box corner lifts only once.',end=667)
     eq(706,'V = 2m − k       E = 4m       F = 8       χ = 8 − 2m − k',20.5,fill=CYAN)
-    para(M,751,'On regular levels, k = 0. The gradient gives a continuous normal in the oriented torus. These connected compact surfaces have no boundary, so χ = 2 − 2g [3]. Their genus, the number of handles, is exactly m − 3.',end=824)
+    para(M,751,'On nonempty regular levels, k = 0. The gradient gives a continuous normal in the oriented torus. These connected compact surfaces have no boundary, so χ = 2 − 2g [3]. Their genus, the number of handles, is exactly m − 3.',end=824)
 
 
 def ledger():
@@ -362,7 +363,7 @@ def pinches():
         label(152+208*j,501,tag,WHITE,'c')
     cap(M,538,'Local model near the first saddle. With a = t − 3, the section satisfies u₂² + u₃² = u₁² + a. The sketches show opposite signs of a and the exact contact between them.',end=580)
     heading(M,615,'The local test')
-    para(M,643,'At an index-one saddle the circle at the waist shrinks to zero at contact. Intersect the cone with a small sphere. Its two disjoint circles certify two local branches. At an index-two saddle, reverse time and permute the axes.',D,15.2,20.2,end=700)
+    para(M,643,'At an index-one saddle two caps meet. After contact a waist opens from zero. Intersect the cone with a small sphere. Its two disjoint circles certify two local branches. At an index-two saddle, reverse time and permute the axes.',D,15.2,20.2,end=700)
     heading(M,737,'The global test')
     para(M,765,'Separate the branches by replacing the vertex with two disk centers. This adds one to χ. The paths on page 6 survive, and the orientation extends over the disks. Thus each pinch is one closed surface with two distinct points identified. The successive split genera are 0, 1, 2, 2, 1, 0.',D,15.1,19.8,end=828)
 
@@ -372,7 +373,7 @@ def endpoints():
     plate(500,0,231,720,348,1.015)
     label(M,595,'FRAME 0500',CYAN,size=10.4)
     cap(165,595,'Lines trace earlier positions of selected marks. Their apparent convergence is a projection of the limiting geometry.',R-165,end=632)
-    heading(M,665,'A sphere in folded coordinates')
+    heading(M,665,'A sphere in signed coordinates')
     para(M,695,'In principal angles set uᵢ = √wᵢ sin(θᵢ/2). For 0 < t < 3 the entire sphere ‖u‖² = t fits strictly inside the chart. In angular coordinates its axis intercepts are ±2 arcsin √(t / wᵢ). Taylor expansion at zero gives',end=754)
     eq(787,'|θᵢ|  =  2 √(t / wᵢ)  +  O(t³⁄²)       on axis i.',20.5,fill=CYAN)
     cap(M,824,'The initial angular size grows as a square root. Film magnification changes with time.')
@@ -385,11 +386,12 @@ def endpoints():
         plate(n,x,288,148,158)
         r=clock(n)[0]
         label(x+74,463,f'{r:.2e}',CYAN,'c',10.4,0)
-    cap(M,503,'Remaining time, 12 − t, from four frames of the close. These are camera views at different magnifications. Apparent image diameter is not a physical observable.',end=546)
-    heading(M,592,'The end is unique')
-    para(M,624,'The translation A preserves the angular metric, so the final levels are isometric to the initial ones at equal distance from the endpoints. The intercept formula on page 9 now uses 12 − t and measures angle from π. At t = 12 every term reaches its maximum. Only (π, π, π) remains.',end=708)
-    rule(744)
-    para(M,782,'No clock term can give more than its weight. Beyond twelve, the world is empty. The last point is part of the history. An aftermath is not.',D,18.2,23.4,WHITE,'Light',830)
+    cap(M,497,'Time remaining in four frames of the close. The camera changes magnification. We can measure the collapse without using the image.',end=534)
+    heading(M,563,'How far can two points be apart?')
+    para(M,594,'Set r = 12 − t with 0 < r < 3. Translation A maps X(r) isometrically onto X(t). On the sphere of page 9, dθᵢ = 2 duᵢ / √(wᵢ − uᵢ²). Since 0 ≤ uᵢ² ≤ r, lengths scale by factors from 2 / √5 to 2 / √(3 − r).',D,15.2,20.3,end=656)
+    para(M,675,'Any path joining images of antipodes pulls back to one of length at least π√r. Map a great-circle arc of length at most π√r to join any pair. The intrinsic diameter D thus obeys',D,15.2,20.3,end=733)
+    eq(762,'2π √(r / 5)   ≤   D   ≤   2π √(r / (3 − r)).',21,fill=CYAN)
+    para(M,801,'At t = 12 each term must attain its maximum. Only (π, π, π) remains. Every time beyond twelve has an empty level.',D,15.8,20.4,WHITE,'Medium',825)
 
 
 def motion():
@@ -404,8 +406,8 @@ def motion():
     para(M,544,'The exact range is the open interval',294,15,20,end=550)
     eq(578,'( w(B),  w(B ∪ A) ).',19,54,'l')
     rule(616)
-    para(M,651,'The path reaches either limiting clock value only as s tends to an infinity. In particular, the initial point is a stationary solution. Uniqueness follows from the Lipschitz sine field. It cannot evolve from rest into the surface.',end=713)
-    para(M,746,'At t = 3, the point (π, 0, 0) stalls. A different point with tangents (0, 1, ½) has the same t but dT/ds = 18/5. An incoming axis path and several outgoing paths can share the saddle as a limit. Continuing through it in clock time would require another rule.',end=826)
+    para(M,651,'A moving rᵢ tends to zero as s → −∞ and grows without bound in magnitude as s → +∞. Its angle tends to 0 and π respectively. The initial point stays fixed by uniqueness for the Lipschitz sine field. The clock law supplies the surface.',end=713)
+    para(M,746,'At t = 3, the point (π, 0, 0) stalls. A different point with half-angle tangents (0, 1, ½) has the same t but dT/ds = 18/5. An incoming axis path and several outgoing paths can share the saddle as a limit. Continuing through it in clock time would require another rule.',end=826)
 
 def plotCDF():
     x0,x1=75,642
@@ -434,19 +436,19 @@ def plotCDF():
 def measure():
     page(12,'How much history has passed?','10    /    Readout',34.5)
     para(M,159,'To give that question a meaning, choose the three y coordinates independently and uniformly in their box. Choose each lift sign by a fair coin. Define C(t) as the probability that the resulting clock reading is at most t.',end=218)
-    eq(251,'C(t) = (1 / 360) ∑ (−1)⁽|S|⁾ (t − w(S))₊³',21,fill=CYAN)
+    eq(251,'C(t) = (1 / 360) ∑ σ(S) (t − w(S))₊³',21,fill=CYAN)
     plotCDF()
-    cap(M,519,'Sum over the eight subsets S of {1, 2, 3}. Here x₊ = max(x, 0). The white curve is the density divided by its maximum, 11/60. The cyan dots locate the critical values.',end=566)
+    cap(M,519,'For S ⊆ {1, 2, 3}, σ(S) is +1 for even size and −1 for odd. Set x₊ = max(x, 0). White shows density divided by its peak, 11/60. Dots mark gates. The ring marks C(6) = ½. To check the peak, 60 C″ is linear between gates and takes values 0, 3, 3, 2, −2, −3, −3, 0 there.',end=566)
     heading(M,612,'A volume by subtraction')
     para(M,644,'The nonnegative simplex with sum at most t has volume t₊³/6. To remove overflow past each box face, translate the affected coordinates back by their widths. Inclusion and exclusion give the signed sum. Divide by the box volume 60. This is the three-width case of a uniform convolution [4].',end=721)
-    para(M,753,'The readout measures neither surface area nor uniform angular volume. Under the box law the clock variance is (9 + 16 + 25)/12 = 25/6. Uniform independent angles would give 25/4 because each squared half-sine then has variance 1/8.',end=824)
+    para(M,753,'The box law is separate from surface area and the film marks. Its clock variance is 50/12 = 25/6. Uniform independent angles would give 25/4 because each squared half-sine then has variance 1/8.',end=824)
 
 def inverse():
     page(13,'What the clock remembers','11    /    Inverse problem')
     para(M,160,'Suppose we know the exact distribution, its time scale and the rule that adds three independent uniforms starting at zero. Can the positive integer widths be recovered without looking at the surface?',end=223)
     heading(M,267,'Read the jumps in the third derivative')
-    para(M,300,'At each integer j let Jⱼ be the right limit of C‴ minus the left limit. Every truncated cube contributes a step after three derivatives. Divide by the jump at zero, which is the reciprocal box volume.',end=360)
-    eq(395,'∑ (Jⱼ / J₀) zʲ = ∏ (1 − zʷⁱ)',24,fill=CYAN)
+    para(M,300,'At each integer j let Jⱼ be the right limit of C‴ minus the left limit. Every truncated cube contributes a step after three derivatives. Divide by the jump at zero, the reciprocal box volume. The jump polynomial has one factor per width w, namely 1 minus z to the power w.',end=360)
+    eq(395,'∑ (Jⱼ / J₀) zʲ = (1 − z³)(1 − z⁴)(1 − z⁵)',22.5,fill=CYAN)
     eq(432,'= 1 − z³ − z⁴ − z⁵ + z⁷ + z⁸ + z⁹ − z¹²',20)
     for j,b in zip(GATES,[1,-1,-1,-1,1,1,1,-1]):
         x=M+18+(D-36)*j/12
@@ -454,14 +456,14 @@ def inverse():
         disk(x,523-36*b,3,CYAN if b>0 else WHITE)
         label(x,589,str(j),MUTED,'c')
     rule(523)
-    para(M,642,'The first nonconstant term must come from a smallest width. Its negative coefficient counts that width’s multiplicity. No sum of two widths can be that small. Divide out one factor and repeat. This recovers 3, 4 and 5 in order, including all multiplicities in the general case.',end=718)
+    para(M,642,'The first nonconstant term must come from a smallest width. The magnitude of its coefficient gives that width’s multiplicity. No sum of two widths can be that small. Divide out one factor and repeat. This recovers 3, 4 and 5 in order, including all multiplicities in the general case.',end=718)
     para(M,754,'A caution about coincidences. For widths (1, 2, 3), the singleton 3 and the pair 1 + 2 cancel in the jump at 3. Two critical points are invisible to that local test. Factor recovery uses the whole distribution and still succeeds.',end=820)
 
 def rivals():
     page(14,'What the clock forgets','12    /    Counterexamples')
-    para(M,161,'The same exact C(t) can belong to different worlds. Two changes of the gluing rule make this failure visible. Both leave the original model’s hypotheses.',end=217)
+    para(M,161,'The same exact C(t) can belong to different worlds. Two changes of the gluing rule make this failure visible. Each changes a premise of LIMEN.',end=217)
     heading(M,250,'A reflected seam')
-    para(M,282,'For 3 < t < 4 cut open the first angle x. Set u = 2 sin(θ₂/2) and v = √5 sin(θ₃/2) in principal charts. Each cross-section is a circle because',end=332)
+    para(M,282,'For 3 < t < 4 cut the first circle at x = θ₁ = 0. Set u = 2 sin(θ₂/2) and v = √5 sin(θ₃/2) in principal charts. Each cross-section is a circle because',end=332)
     eq(364,'0 < u² + v² = t − 3 sin²(x/2) < 4.',21,fill=CYAN)
     for i,(txt,twist) in enumerate((('TORUS',False),('KLEIN BOTTLE',True))):
         x=M+35+i*318
@@ -478,9 +480,9 @@ def rivals():
             path([(q-6,y+33-6*sign),(q,y+33+5*sign),(q+6,y+33-6*sign)],CYAN,1.7)
         label(x+99,y+90,txt,WHITE,'c')
     cap(M,532,'After scaling to unit radius, identify top and bottom of each rectangle. Then join the cyan sides following the arrows. Reflection reverses orientation around a loop [5].',end=566)
-    para(M,607,'Twist the first seam by θ₂ ↦ −θ₂. This sends (u, v) to (−u, v). It preserves both singleton endpoints and changes only a null seam in the readout. At t = 7/2, both surfaces have χ = 0 and binary Betti numbers (1, 2, 1). Only the torus is orientable.',end=677)
+    para(M,607,'Glue x = 2π to x = 0 by θ₂ ↦ −θ₂. This sends (u, v) to (−u, v). It preserves both singleton endpoints and changes only a null seam in the readout. At t = 7/2, both surfaces have χ = 0 and binary Betti numbers (1, 2, 1). Only the torus is orientable.',end=677)
     heading(M,707,'A doubled wrap')
-    para(M,739,'Alternatively take the twofold cover p(φ) = (2φ₁, φ₂, φ₃) and use T after p. Split measure equally between lifts. At t = 6 let q₁ = sin²(θ₁/2) and q₂ = q₃ = (6 − 3q₁)/9 on positive branches. Winding θ₁ once swaps lifts, so the cover is connected. All cells double. The new χ is −8, giving genus five.',D,15.2,20.4,end=824)
+    para(M,739,'Take p(φ) = (2φ₁, φ₂, φ₃) and T ∘ p. Splitting mass equally over lifts preserves C. Put qᵢ = sin²(θᵢ/2). At t = 6, let θ₁ wind once with q₂ = q₃ = (6 − 3q₁)/9 on the positive branches of θ₂ and θ₃. The loop joins both lifts of its base point. Lifting paths from there reaches both lifts of every point. Cells double, so χ = −8 and genus is five.',D,15.2,20.4,end=824)
 
 def controls():
     page(15,'How hard is it to break?','13    /    Sensitivity')
@@ -491,9 +493,9 @@ def controls():
     label(M,415,'CHANGE ONE PREMISE')
     label(314,415,'OBSERVED CONSEQUENCE')
     for i,(case,res) in enumerate([
-            ('Widths 3, 4, 8','At t = 7 two tori meet at one point. At 7½ they separate. Their combined χ = 0 conceals the split.'),
+            ('Widths 3, 4, 8','Two tori touch at t = 7. For 7 < t < 8 they are disjoint, with combined χ = 0.'),
             ('Widths 3, 3, 3','At t = 3, three cone points occur together. Separating all three gives one sphere.'),
-            ('Omit one gluing','At t = 1 the test complex has 16 edges with incidence other than two. The surface is open.'),
+            ('Omit one gluing','At t = 1 the test complex has 16 edges with incidence other than two. The cut leaves boundary edges.'),
             ('Reflect one gluing','At 7/2 both meshes have 84 vertices, 252 edges and 168 triangles. The orientation check alone separates them among these tests.')]):
         y=446+70*i
         text(M,y,case,'Medium',16.2)
@@ -505,39 +507,39 @@ def controls():
 
 def engine():
     page(16,'A lifetime without frames','14    /    Computation')
-    para(M,162,'Each polygon vertex lies on a box edge. Two coordinates are fixed at bounds. The third equals t minus their sum. This gives an exact simulation of whole intervals at once.',end=224)
+    para(M,162,'Each polygon vertex lies on a box edge. At least two coordinates are fixed at bounds. The third equals t minus their sum. This gives an exact simulation of whole intervals at once.',end=224)
     heading(M,259,'The event sweep')
-    para(M,290,'An edge is cut precisely between its two endpoint times. In an open interval between consecutive events, the same edges are cut. Their cyclic order is fixed by the convex section and its box faces. A change would require hitting a corner. Store the affine vertex laws and the gluing masks once. Recompute at each event, merging equal vertices before counting.',end=404)
+    para(M,290,'A slice meets the interior of a box edge precisely between its endpoint times. The same edges are cut between events. Their cyclic order is fixed by the convex section and its box faces. A change would require hitting a corner. Store the affine vertex laws and the gluing masks once. Recompute at each event, merging equal vertices before counting.',end=404)
     rule(430)
     text(M,495,'1,200,001','Display',50,WHITE)
-    text(378,495,'0.120 s','Display',50,CYAN)
+    text(378,495,'0.106 s','Display',50,CYAN)
     label(M,522,'CLOCK READINGS')
     label(381,522,'MEDIAN WALL TIME')
-    para(M,566,'A separate dense pass evaluated t = k / 100,000 from 0 through 12 inclusive. It generated each polygon in integer units, shared the topology within each stratum and accumulated checksums of the time, vertices and exact CDF numerators. The largest allowed denominator for the CDF is 360 × 250,000³, which fits in signed 64 bits.',end=678)
-    para(M,695,'This Windows run used a Core i5-10210U, CPython 3.14.7 and NumPy 2.5.5. Five passes after warm-up took 115, 120, 150, 122 and 118 ms, rounded. Other five-pass medians were 104 and 211 ms. Timing excludes startup, file output and rendering.',D,14.9,19.8,end=766)
+    para(M,566,'A dense pass evaluated t = k / 100,000 from 0 through 12 inclusive. It generated each polygon in integer units, shared the topology within each stratum and computed checksums of the time, vertices and exact CDF numerators. Folding to min(t, 12 − t) before cubing bounds the CDF arithmetic by 360 × 250,000³, within signed 64 bits.',end=678)
+    para(M,695,'This Windows run used a Core i5-10210U, CPython 3.14.7 and NumPy 2.5.5. After warm-up, five passes took 106, 103, 113, 105 and 106 ms, rounded. Earlier five-pass medians ranged from 104 to 211 ms. Timing excludes startup, file output and rendering.',D,14.9,19.8,end=766)
     label(M,812,'REPLAY',CYAN)
     text(144,812,'python limen.py bench --ticks 100000 --repeat 5','Mono',12.3,WHITE)
 
 def film():
     page(17,'Reading the film','15    /    Camera and clock')
     plate(1185,0,145,720,247,1.02)
-    cap(M,422,'A patch repeats across the angular cover. The camera crops and dims distant copies. Apparent holes in a single projection need not count the handles of the quotient.',end=460)
+    cap(M,422,'Distant copies of the same patch fade and crop out. Visible holes need not count handles. The arrows give the regular genera on either side of a pinch. At the pinch itself genus is undefined.',end=460)
     heading(M,495,'Two clocks and a change of chart')
-    para(M,523,'The film lasts 84 seconds at 30 frames per second. For screen time s from 4 to 30 seconds, set u = (s − 4)/26 and use the clock below. From 30 to 54 seconds advance at ¼ unit per second. Mirror the first segment by t(s) = 12 − t(84 − s) through second 80. Titles hold the two endpoints.',D,14.8,19.7,end=606)
-    eq(641,'t(s) = 3u⁵ (1 + 17(1 − u) / 6)',20.7,fill=CYAN)
-    para(M,685,'The first frame after birth advances about 3.98 × 10⁻¹⁴ time units. Near the end we compute the small complement directly and center the chart at π in each angle. The camera magnifies both ends. Lighting and contour bands are illustrative.',D,14.8,19.7,end=748)
-    para(M,774,'We sampled 6,144 paths, with 256 short traces in the opening and closing. The frame checker covered all 2,520 input states. At 420 sampled positions the largest observed difference from a separately bracketed solution was 2.39 × 10⁻¹⁰ radians or less. No pixel-level theorem follows.',D,14.45,18.3,end=833)
+    para(M,523,'The film lasts 84 seconds at 30 frames per second. For screen time τ from 4 to 30 seconds, set u = (τ − 4)/26 and use the clock below. From 30 to 54 seconds advance at ¼ unit per second. Mirror the first segment by t(τ) = 12 − t(84 − τ) through second 80. Titles hold the two endpoints.',D,14.8,19.7,end=606)
+    eq(641,'t(τ) = 3u⁵ (1 + 17(1 − u) / 6)',20.7,fill=CYAN)
+    para(M,685,'The first step after birth advances about 3.98 × 10⁻¹⁴ time units. Near the end we compute the small complement directly and center the chart at π in each angle. The camera magnifies both ends. Lighting and contour bands are illustrative.',D,14.8,19.7,end=748)
+    para(M,774,'The film samples 6,144 paths and traces 256 of them. We checked the CPU clock and polygon inputs over 2,520 frames. At 420 sampled marks the maximum wrapped angular coordinate difference from separately bracketed solutions was below 2.39 × 10⁻¹⁰ radians. This test ends before projection.',D,14.45,18.3,end=833)
 
 def scope():
     page(18,'Thirteen physical questions','16    /    Correspondence')
-    para(M,157,'The Z29 program asks how a structure might earn a physical interpretation [7]. Each gate below remains open for that target. The middle column records what this fictional construction supplies.',D,15.3,20.5,end=215)
+    para(M,157,'The Z29 program asks how a structure might earn a physical interpretation [7]. Each gate below remains open for that target. The LIMEN column records what this fictional construction supplies.',D,15.3,20.5,end=215)
     for x,s in [(M,'Z29'),(106,'QUESTION'),(278,'LIMEN'),(474,'MISSING BRIDGE')]:
         label(x,240,s)
     rule(254)
     rows=[
       ('Primitive selection','Three circles, weights, clock','Physical selection rule'),
       ('Operational events','Clock levels and readout','Preparation and detection'),
-      ('States and effects','A whole surface at time t','Operational state space'),
+      ('States and effects','A clock level X(t)','Operational state space'),
       ('Transition geometry','An angular metric','Measured transition law'),
       ('Phase and complex form','Real angular coordinates','Quantum interference'),
       ('Probability rule','Chosen box measure','Derived physical weights'),
@@ -561,12 +563,12 @@ def scope():
 
 def review():
     page(19,'What survived review','17    /    Adversarial claim review')
-    para(M,158,'The user commissioned a full adversarial review of the construction and delivery. Three AI workers checked overlapping parts. They shared the proposed answer. Agreement counts less here than a test that can detect a wrong answer.',end=225)
+    para(M,158,'The user requested adversarial review. We chose all six gates. Three AI workers checked overlapping parts with access to the proposed answer. Agreement counts less here than a test that can detect a wrong answer.',end=225)
     rows=[
         ('G1','Grounding','Fix the original question, time box, evidence conditions and scope. Pin the two source repositories and distinguish the paired specialist packet [6, 7].'),
         ('G2','Faithful case','Represent all events by a clock on a torus. Require a complete sweep, including the six double cones and both singleton endpoints.'),
         ('G3','Challenge map','Attack the corner identifications, connectedness, uniqueness of the clock inverse, launch from rest and precision near extinction.'),
-        ('G4','Construction','Build the affine sweep and a separate tetrahedral reconstruction. Change one premise at a time. Compare projected marks with solutions on the original chart.'),
+        ('G4','Construction','Build the affine sweep and a separate tetrahedral reconstruction. Change one premise at a time. Compare tracer angles with separately bracketed solutions before projection.'),
         ('G5','Checking','Replay the tests. Compare 63,240 CDF values across 816 integer triples. Detect a missing seam, a reflected seam, hidden coincident events and a wrong chart translation.'),
         ('G6','Release','Bind the checked code, illustrated paper and film to the delivery record. The repository records file inspections, checksums, environment and outstanding limits.')]
     for j,(id_,title,desc) in enumerate(rows):
@@ -583,7 +585,7 @@ def review():
         ('NOT_IDENTIFIED_IN_SCOPE','Topology from C alone when seam rules may vary.')]):
         label(M,733+28*j,tag,CYAN,size=9.8,track=0)
         text(237,733+28*j,what,'Text',14.2,WHITE)
-    cap(M,825,'No formal proof, independent human certification or empirical validation is claimed.')
+    cap(M,825,'No proof-assistant verification, independent human certification or empirical validation is claimed.')
 
 def sources():
     page(20,'Sources and replay','18    /    Reading notes')
@@ -617,7 +619,17 @@ def build(target,proof=False):
     plates=ROOT/'build'/'plates'
     if proof:plates=plates/'proof'
     target.parent.mkdir(exist_ok=True,parents=True)
-    c=Canvas(str(target),pagesize=(W,H),pageCompression=1,invariant=1)
+    # Fixed source epoch is the start of the commissioned work, in UTC.
+    existing = os.environ.get('SOURCE_DATE_EPOCH')
+    if existing is None:
+        os.environ['SOURCE_DATE_EPOCH'] = '1798388404'
+    try:
+        c=Canvas(str(target),pagesize=(W,H),pageCompression=1,invariant=1,lang="en")
+    finally:
+        if existing is None:
+            del os.environ['SOURCE_DATE_EPOCH']
+    c.setCreator('LIMEN / book.py')
+    c.setKeywords('LIMEN, topology, Morse theory, level sets, mathematical fiction')
     c.setTitle('LIMEN | A universe in eight events')
     c.setAuthor('Ontology Hackathon / OpenAI Codex')
     c.setSubject('A fictional level-set universe, exact simulation and adversarial tests')
