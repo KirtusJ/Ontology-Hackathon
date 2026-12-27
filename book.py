@@ -9,6 +9,7 @@ from pathlib import Path
 from reportlab import rl_config
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib.colors import HexColor
+from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics as pm
 from reportlab.pdfbase.ttfonts import TTFont
 from typography import ROOT, faces
@@ -147,7 +148,10 @@ def plate(n,x,y,w,h,zoom=1,dx=0,dy=0):
     p=c.beginPath()
     p.rect(x,H-y-h,w,h)
     c.clipPath(p,stroke=0)
-    c.drawImage(str(plates/f'{n}.png'),x+(w-iw)/2+dx,H-y-h+(h-ih)/2-dy,iw,ih)
+    # Key image objects by RGB content. Passing the absolute name here makes
+    # identical builds in two checkout paths differ in their internal links.
+    image = ImageReader(str(plates/f'{n}.png'))
+    c.drawImage(image,x+(w-iw)/2+dx,H-y-h+(h-ih)/2-dy,iw,ih)
     c.restoreState()
 
 def page(n,title,chapter='',font_size=37,custom=False):
