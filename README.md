@@ -56,13 +56,14 @@ The production environment used CPython 3.14.7 on Windows x64. In a fresh virtua
 python -m pip install -r requirements.txt
 python -m unittest -v
 python check_topology.py
+python check_dense.py
 python check_observables.py --compare --film
 python check_frames.py
 python check_projection.py
 python check_release.py
 ~~~
 
-The last command decodes both streams in the published MP4, checks all frame times, and extracts the 17 rows from the actual PDF. To check just the paper, use `python check_release.py --paper-only`. To rebuild, choose unused output names and begin with an empty build directory.
+The dense check compares all 3,000,001 readings at the maximum grid size against an independent strip-area integral. The last command decodes both streams in the published MP4, checks all frame times, and extracts the 17 rows from the actual PDF. To check just the paper, use `python check_release.py --paper-only`. To rebuild, choose unused output names and begin with an empty build directory.
 
 ~~~sh
 python plates.py
