@@ -77,6 +77,43 @@ def polygon(block, d):
     require(np.all(signed == area2(k, d)), "cross-section area or orientation")
 
 
+def topology(block, d):
+    """Check every block's time domain and labels against the proved L1 ledger.
+
+    This is a transmission check. The separate topological reconstruction is
+    in check_topology.py. A polygon test alone cannot see a mislabeled genus.
+    """
+    k, piece = block.k, block.piece
+    a, b = int(k[0]), int(k[-1])
+    events = (0, 3, 4, 5, 7, 8, 9, 12)
+    regular = (0, 1, 2, 3, 2, 1, 0)
+    s = piece.sample
+    require(s.weights == (3, 4, 5) and s.components == 1, "model or components")
+    if a in {d*t for t in events}:
+        lo = hi = a//d
+        require(a == b and s.t == lo, "merged critical time")
+        i = events.index(lo)
+        if lo in (0, 12):
+            expected = ("point", None, None, (1, 0, 0))
+        else:
+            g = min(regular[i-1], regular[i])
+            m = g + 3
+            expected = ("pinch", None, (1, g), (2*m-1, 4*m, 8))
+        require(len(s.critical) == 1 and s.critical[0][1] == (0,1,1,1,2,2,2,3)[i],
+                "critical index")
+    else:
+        i = sum(a > d*t for t in events) - 1
+        require(0 <= i < len(regular), "exterior tick")
+        lo, hi = events[i:i+2]
+        require(lo*d < a <= b < hi*d and lo < s.t < hi and not s.critical,
+                "block crosses an event")
+        g = regular[i]
+        m = g + 3
+        expected = ("surface", g, (1, g), (2*m, 4*m, 8))
+    require((lo, hi) == (piece.lo, piece.hi), "interval label")
+    require((s.kind, s.genus, s.normalization, s.cells) == expected, "topological label")
+
+
 def check(block, d, start, previous):
     k, c = block.k, block.cdf_numerators
     require(block.ticks == d and block.cdf_denominator == 360*d**3, "grid denominator")
@@ -84,6 +121,7 @@ def check(block, d, start, previous):
             "missing, reordered or duplicated tick")
     require(c.shape == k.shape and c.dtype == np.int64, "mass storage")
     polygon(block, d)
+    topology(block, d)
     expected = previous + np.cumsum(increment(k, d), dtype=np.int64)
     require(np.array_equal(c, expected), "integrated CDF")
     return start + len(k), int(expected[-1])
@@ -99,7 +137,9 @@ def controls():
     mass[1] += 1
     bad_k = b.k.copy()
     bad_k[1] = bad_k[0]
-    for damaged, message in ((replace(b, y=y), "vertex off the plane"),
+    wrong = replace(b.piece, sample=replace(b.piece.sample, genus=99))
+    for damaged, message in ((replace(b, piece=wrong), "topological label"),
+                             (replace(b, y=y), "vertex off the plane"),
                              (replace(b, cdf_numerators=mass), "integrated CDF"),
                              (replace(b, k=bad_k), "missing, reordered or duplicated tick")):
         try:
@@ -122,7 +162,7 @@ def verify(d):
         blocks += 1
     require(start == 12*d+1 and previous == 360*d**3, "incomplete stream")
     return dict(ticks=d, rows=start, vertices=vertices, blocks=blocks,
-                final_numerator=previous, detected_mutations=3)
+                final_numerator=previous, detected_mutations=4)
 
 
 if __name__ == "__main__":

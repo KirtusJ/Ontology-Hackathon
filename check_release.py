@@ -1,6 +1,7 @@
 """Verify the *delivered* files, separately from model and renderer checks.
 
     python check_release.py
+    python check_release.py --hashes
     python check_release.py --pdf path/to/LIMEN.pdf --film path/to/LIMEN-4K.mp4
 
 The film check decodes every frame and audio packet, and examines duration,
@@ -18,9 +19,6 @@ import re
 import subprocess
 from urllib.parse import urlsplit
 
-from limen import sweep
-
-
 ROOT = Path(__file__).resolve().parent
 
 
@@ -35,8 +33,23 @@ def digest(file):
                     sha256=hashlib.file_digest(f, "sha256").hexdigest())
 
 
+def verify_files():
+    """Fast standard-library check of the four versioned distribution files."""
+    names = {"limen.py", "release/LIMEN.pdf", "release/LIMEN.mp4", "release/cover.jpg"}
+    results = {}
+    for line in (ROOT/"release"/"SHA256SUMS").read_text(encoding="ascii").splitlines():
+        expected, name = line.split("  ", 1)
+        require(name in names and name not in results, ("unknown or repeated item", name))
+        actual = digest(ROOT/name)["sha256"]
+        require(actual == expected, ("file differs", name, actual))
+        results[name] = actual
+    require(set(results) == names, "incomplete file list")
+    return results
+
+
 def paper(path):
     from pypdf import PdfReader
+    from limen import sweep
     doc = PdfReader(path, strict=True)
     require(len(doc.pages) == 20, "unexpected page count")
     require([doc.get_destination_page_number(a) for a in doc.outline] == list(range(20)),
@@ -127,7 +140,14 @@ if __name__ == "__main__":
     parser.add_argument("--pdf", type=Path, default=ROOT/"release"/"LIMEN.pdf")
     parser.add_argument("--film", type=Path, default=ROOT/"release"/"LIMEN.mp4")
     parser.add_argument("--paper-only", action="store_true")
+    parser.add_argument("--hashes", action="store_true",
+                        help="only check the files listed in release/SHA256SUMS")
     args = parser.parse_args()
+    if args.hashes:
+        if args.pdf != ROOT/"release"/"LIMEN.pdf" or args.film != ROOT/"release"/"LIMEN.mp4" or args.paper_only:
+            parser.error("--hashes checks the standard distribution only")
+        print(json.dumps(verify_files(), indent=2))
+        raise SystemExit(0)
     report = {"source": digest(ROOT/"limen.py"), "paper": paper(args.pdf)}
     if not args.paper_only:
         report["film"] = film(args.film)
